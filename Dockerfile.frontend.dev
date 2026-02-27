@@ -1,0 +1,28 @@
+# Frontend Dockerfile - Dev Mode (Vite dev server)
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy package files
+COPY .npmrc ./
+COPY package*.json ./
+COPY tsconfig*.json ./
+COPY vite.config.ts ./
+COPY postcss.config.js ./
+COPY tailwind.config.js ./
+COPY index.html ./
+
+# Install dependencies
+RUN npm install --legacy-peer-deps
+
+# Install y-prosemirror explicitly if not already installed
+RUN npm list y-prosemirror || npm install y-prosemirror@^1.15.0 --legacy-peer-deps
+
+# Copy source code
+COPY src ./src
+
+# Expose port
+EXPOSE 5173
+
+# Start Vite dev server
+CMD ["npm", "run", "dev", "--", "--host"]

@@ -1,0 +1,39 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend.dev
+    container_name: collab-editor-frontend-dev
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_WS_URL=ws://server:1234
+    depends_on:
+      - server
+    volumes:
+      - ./src:/app/src
+      - ./index.html:/app/index.html
+    restart: unless-stopped
+    networks:
+      - collab-network
+    command: npm run dev -- --host
+
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    container_name: collab-editor-server-dev
+    ports:
+      - "1234:1234"
+    environment:
+      - NODE_ENV=development
+      - PORT=1234
+    volumes:
+      - ./src/server:/app/src/server
+    restart: unless-stopped
+    networks:
+      - collab-network
+
+networks:
+  collab-network:
+    driver: bridge

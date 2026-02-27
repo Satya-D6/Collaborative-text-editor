@@ -1,0 +1,257 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║              ✅ DOCKER SETUP - COMPLETE TROUBLESHOOTING GUIDE             ║
+║                                                                            ║
+║                   Collaborative Text Editor - Build Issues                ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+🎯 QUICK FIX - TRY THIS FIRST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The error is likely due to Docker cache. Clear and rebuild:
+
+  docker compose down
+  docker system prune -a
+  docker compose build --no-cache
+  docker compose up
+
+This single command does everything:
+
+  docker compose down && docker system prune -a && docker compose build --no-cache && docker compose up
+
+
+📋 WHAT'S HAPPENING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build Error: PostCSS config failing to load
+Location: Frontend build step (npm run build)
+Cause: Likely Docker cache with stale node_modules
+Solution: Clean build without cache
+
+
+✨ VERIFIED FILES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+All configuration files are correct:
+
+  ✅ postcss.config.js - Using ES modules (export default)
+  ✅ tailwind.config.js - Using ES modules (export default)
+  ✅ vite.config.ts - Correct configuration
+  ✅ package.json - Has "type": "module"
+  ✅ tsconfig.json - Correct (already fixed)
+  ✅ Dockerfiles - Fixed (using npm install)
+  ✅ docker-compose files - Fixed (removed version)
+
+
+🔧 STEP-BY-STEP SOLUTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Method 1: Complete Clean (Recommended)
+──────────────────────────────────────
+Open PowerShell/Terminal in project directory and run:
+
+  # Stop all containers
+  docker compose down
+
+  # Remove all unused Docker resources
+  docker system prune -a
+
+  # Build without cache
+  docker compose build --no-cache
+
+  # Start containers
+  docker compose up
+
+Expected result: ✅ Build succeeds, containers start
+
+
+Method 2: Quick Rebuild (if Method 1 doesn't work)
+──────────────────────────────────────────────────
+  docker compose build --no-cache --pull
+  docker compose up
+
+The --pull flag ensures latest base images
+
+
+Method 3: Individual Debugging
+──────────────────────────────
+If you want to debug step by step:
+
+  # Build only frontend
+  docker compose build frontend --no-cache
+
+  # View detailed logs
+  docker compose logs frontend
+
+  # If successful, build server
+  docker compose build server --no-cache
+
+  # Start both
+  docker compose up
+
+
+🚀 ONCE BUILD SUCCEEDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+You should see:
+
+  ✅ [+] Building X.Xs
+  ✅ [+] Running 3/3
+  ✅ ✔ frontend Started
+  ✔ server Started
+  ✔ nginx Started
+
+Then access:
+
+  🌐 http://localhost:5173
+
+That's it! Your application is running! 🎉
+
+
+📊 WHAT GETS BUILT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Frontend Service:
+  → Downloads node:18-alpine base image
+  → Copies package.json
+  → Runs: npm install
+  → Copies source code (src/)
+  → Runs: npm run build (creates dist/)
+  → Copies dist to nginx
+  → Nginx serves on port 5173
+
+Server Service:
+  → Downloads node:18-alpine base image
+  → Copies package.json
+  → Runs: npm install --omit=dev
+  → Copies server code (src/server/)
+  → Node runs WebSocket server on port 1234
+
+Nginx:
+  → Serves frontend on port 80/443
+  → Proxies WebSocket to server
+  → Provides reverse proxy
+
+
+⏱️ EXPECTED BUILD TIME
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+First build (downloading base images): 2-3 minutes
+Subsequent builds (cached): 10-30 seconds
+Clean builds (--no-cache): 2-5 minutes
+
+
+💻 SYSTEM REQUIREMENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Minimum:
+  • Docker Desktop installed
+  • 2GB RAM available
+  • 500MB disk space
+
+Recommended:
+  • 4GB+ RAM
+  • Docker configured with 2+ CPU cores
+  • 2GB disk space
+
+
+✅ VERIFICATION CHECKLIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Before running docker compose:
+
+  ☑ Docker Desktop is running
+  ☑ You're in the project directory: c:\Users\satya\Downloads\task-13
+  ☑ docker-compose.yml exists
+  ☑ Dockerfile.frontend exists
+  ☑ Dockerfile.server exists
+  ☑ package.json exists
+  ☑ src/ directory exists
+
+Verify with:
+  docker --version
+  docker compose version
+  ls docker-compose.yml Dockerfile.*
+
+
+🔍 TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+If build still fails:
+
+  1. Check Docker is running
+     → Open Docker Desktop
+     → Check: docker ps (should not error)
+
+  2. Check disk space
+     → Windows: C:\ should have 2GB+ free
+     → Run: docker system df (shows usage)
+
+  3. Check logs
+     → docker compose logs frontend
+     → docker compose logs server
+
+  4. Nuclear option (reset everything)
+     → docker system prune -a --volumes
+     → docker compose build --no-cache
+     → docker compose up
+
+  5. Still stuck?
+     → Check DOCKER_GUIDE.md Troubleshooting section
+     → Check error messages carefully
+     → Try on different machine if possible
+
+
+📞 IF YOU STILL GET ERRORS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The configuration files are verified correct. If you still encounter errors:
+
+Option A: Try without Docker (direct npm)
+  npm install
+  npm run server    # Terminal 1
+  npm run dev       # Terminal 2
+
+Option B: Use simpler Dockerfile
+  Comment out Dockerfile.frontend/server
+  Use single Dockerfile
+  docker build -f Dockerfile -t collab-editor .
+  docker run -p 5173:5173 -p 1234:1234 collab-editor
+
+Option C: Check Docker installation
+  docker system prune -a
+  docker image prune -a
+  docker volume prune
+
+
+🎉 SUCCESS INDICATORS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+When everything works, you'll see:
+
+  [+] Building 30s
+  [+] Running 3/3
+    ✔ frontend
+    ✔ server
+    ✔ nginx
+
+No errors in output.
+
+Then open: http://localhost:5173
+
+You should see the collaborative editor! 🎉
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+RECOMMENDED: Run this command:
+
+  docker compose down && docker system prune -a && docker compose build --no-cache && docker compose up
+
+═══════════════════════════════════════════════════════════════════════════════
+
+If you prefer step by step, see "Step-by-Step Solution" above.
+
+═══════════════════════════════════════════════════════════════════════════════
